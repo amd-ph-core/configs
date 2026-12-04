@@ -21,9 +21,16 @@ Set `static_assets` in your environment overlay config to resolve all reference 
 amd-ph-core/configs/
 ├── amd_ph_core_custom.config              # Profile loader (auto-loaded by pipelines)
 ├── pipeline/
+│   ├── qqq.config                         # Auto-loaded master (includes sub-configs)
 │   └── tbvarpipe.config                   # Auto-loaded master (includes sub-configs)
 └── conf/
     └── pipeline/
+        ├── qqq/
+        │   ├── params.config         # Asset path resolution from static_assets
+        │   ├── containers.config     # Per-process container overrides
+        │   ├── modules.config        # Per-process resource tuning
+        │   ├── resource_labels.config # AMDP cost tracking labels
+        │   └── README.md             # Pipeline config runbook (images, assets, known gaps)
         └── tbvarpipe/
             ├── params.config         # Asset path resolution from static_assets
             ├── containers.config     # Per-process container overrides
@@ -37,7 +44,7 @@ amd-ph-core/configs/
 amd-ph-core pipelines set `custom_config_base` to this repository, which auto-loads two config files:
 
 1. **`amd_ph_core_custom.config`** — defines the `amd` profile: read-only root filesystem, non-root `default` user, scratch directories
-2. **`pipeline/tbvarpipe.config`** — includes all pipeline-specific sub-configs: asset path defaults, container overrides, resource tuning, AMDP resource labels
+2. **`pipeline/<pipeline>.config`** (e.g. `pipeline/tbvarpipe.config`) — includes all pipeline-specific sub-configs: asset path defaults, container overrides, resource tuning, AMDP resource labels
 
 Users provide an environment overlay config with `-c` to set `static_assets` and any environment-specific settings (AWS Batch, S3 paths, etc.).
 
@@ -45,7 +52,10 @@ Users provide an environment overlay config with `-c` to set `static_assets` and
 
 | Pipeline | Config | Runbook |
 |----------|--------|---------|
+| [qqq](https://github.com/amd-ph-core/qqq) | `pipeline/qqq.config` | [README](conf/pipeline/qqq/README.md) |
 | [tbvarpipe](https://github.com/amd-ph-core/tbvarpipe) | `pipeline/tbvarpipe.config` | [README](conf/pipeline/tbvarpipe/README.md) |
+
+Known gap (2026-12-04): qqq pins `cdc-amd/fastplong:0.7.1_5ef0118_v0`, which is not on quay.io yet, so public qqq runs with long reads (and `-profile test`) fail at that image pull until it is pushed. See the [qqq runbook](conf/pipeline/qqq/README.md#containers).
 
 ## Public Domain Standard Notice
 

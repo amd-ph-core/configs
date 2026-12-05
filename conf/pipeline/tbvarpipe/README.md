@@ -10,8 +10,9 @@ amd-ph-core/tbvarpipe
 - [Environment Overlay](#environment-overlay)
 
 Pipeline-specific configs are auto-loaded via `custom_config_base`.
-Users provide an environment overlay config with `-c` to set
-`static_assets` and environment-specific settings (AWS Batch, etc.).
+Users pass `static_assets` with `--static_assets` (or `-params-file`)
+and provide an environment overlay config with `-c` for
+environment-specific settings (AWS Batch, etc.).
 
 # Config Files
 
@@ -32,6 +33,7 @@ Users provide an environment overlay config with `-c` to set
 nextflow run amd-ph-core/tbvarpipe -r 1.2.0 \
   -profile docker,amd \
   -c my-environment.config \
+  --static_assets s3://amdp-dev-static-assets/amdp-dev-ncezid-tb/static-assets/varpipe-static-assets-1.0.0 \
   --input samplesheet.csv \
   --outdir results
 ```
@@ -42,6 +44,7 @@ nextflow run amd-ph-core/tbvarpipe -r 1.2.0 \
 nextflow inspect main.nf \
   -profile docker,amd \
   -c my-environment.config \
+  --static_assets s3://amdp-dev-static-assets/amdp-dev-ncezid-tb/static-assets/varpipe-static-assets-1.0.0 \
   --input samplesheet.csv \
   --outdir results \
   -format json
@@ -49,14 +52,10 @@ nextflow inspect main.nf \
 
 # Environment Overlay
 
-Create an environment overlay config that sets `static_assets` and
-any environment-specific settings. Example for AMD dev:
+Create an environment overlay config for environment-specific
+settings. Example for AMD dev:
 
 ```groovy
-params {
-    static_assets = 's3://amdp-dev-static-assets/amdp-dev-ncezid-tb/static-assets/varpipe-static-assets-1.0.0'
-}
-
 aws {
     batch {
         cliPath         = '/home/ec2-user/miniconda/bin/aws'
@@ -70,6 +69,10 @@ process {
     queue         = 'amdp-dev-batch-ec2-job-queue'
 }
 ```
+
+Do not set `static_assets` in this file. A `-c` config is read after
+`params.config`, so the asset paths would stay unset; pass it with
+`--static_assets` or `-params-file` instead.
 
 *Notes:* Container images are hosted at `quay.io/us-cdcgov/cdc-amd/`.
 The pipeline sets `docker.registry = 'quay.io/us-cdcgov'` so container

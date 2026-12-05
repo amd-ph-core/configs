@@ -13,7 +13,7 @@ nextflow run amd-ph-core/tbvarpipe -r 1.2.0 \
 
 The `-profile amd` loads container security settings. Pipeline-specific configs (containers, resource tuning, asset paths, AMDP labels) are auto-loaded via `custom_config_base`.
 
-Set `static_assets` in your environment overlay config to resolve all reference file paths automatically.
+Set `static_assets` with `--static_assets`, `-params-file` or an environment profile to resolve all reference file paths. Not in a `-c` config: that is read too late, and the paths stay unset.
 
 ## Repository Structure
 
@@ -39,7 +39,7 @@ amd-ph-core pipelines set `custom_config_base` to this repository, which auto-lo
 1. **`amd_ph_core_custom.config`** — defines the `amd` profile: read-only root filesystem, non-root `default` user, scratch directories
 2. **`pipeline/tbvarpipe.config`** — includes all pipeline-specific sub-configs: asset path defaults, container overrides, resource tuning, AMDP resource labels
 
-Users provide an environment overlay config with `-c` to set `static_assets` and any environment-specific settings (AWS Batch, S3 paths, etc.).
+Users pass `static_assets` with `--static_assets` (or `-params-file`), and provide an environment overlay config with `-c` for environment-specific settings (AWS Batch, etc.).
 
 ## Pipelines
 

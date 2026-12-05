@@ -60,11 +60,9 @@ bucket root).
 | `rrna_ref` | `qqq/panels/silva138.2-ssu-lsu-nr99_rfam15.1-5s_2026120101/silva138.2-ssu-lsu-nr99_rfam15.1-5s_2026120101.fa.gz` | file | 294 MB |
 | `sra_scrubber_db` | `sra-human-scrubber/human_filter.db.20260706v2/human_filter.db.20260706v2` (`--dehoster sra_scrubber` only) | file | 1.02 GB |
 
-Status on 2026-12-04: in `s3://amdp-dev-static-assets/amd-ph-core-static-assets/`
-only `hostile/` is present. `deacon/`, `qqq/panels/` and `sra-human-scrubber/`
-exist at the bucket root (nf-configs' layout) but not under
-`amd-ph-core-static-assets/`, so an `amdp_dev` run fails at staging until they
-are copied there. The default dehoster (deacon) and rRNA depletion both need them.
+Status on 2026-12-05: all four paths are present under
+`s3://amdp-dev-static-assets/amd-ph-core-static-assets/` (dev; other tiers not
+checked).
 
 Each param is left alone when it is already set (by the pipeline's test
 profiles, the command line or a params file), and is null when `static_assets`
@@ -73,30 +71,31 @@ is unset, so a run with no assets stops at qqq's own launch checks.
 **`static_assets` must arrive by `-profile amdp_*`, `--static_assets` or
 `-params-file`, not by a `-c` file.** These paths are built with plain
 interpolation (Nextflow 26.04's config parser rejects the lazy `${-> }` form),
-and a `-c` file is merged after they are evaluated. With `-c`, set the four
-params themselves in that file.
+and a `-c` file is merged after they are evaluated.
 
 # Commands
+
+Nextflow 26.04 or later, default parser (qqq 1.0.0 requires `>=26.04.0`).
 
 ```bash
 # Public (quay.io images); assets given directly
 nextflow run amd-ph-core/qqq -r 1.0.0 \
   -profile docker,amd \
-  --input samplesheet.csv --outdir results \
-  --static_assets s3://<bucket>/amd-ph-core-static-assets
+  --static_assets s3://<bucket>/amd-ph-core-static-assets \
+  --input samplesheet.csv --outdir results
 
-# AMDP dev (ECR images, dev assets, AWS Batch)
-NXF_SYNTAX_PARSER=v1 nextflow run amd-ph-core/qqq -r 1.0.0 \
-  -profile docker,amd,amdp_dev \
+# AMDP (ECR images, tier assets, AWS Batch); <tier> is dev, tst, uat, prd or spoke
+export AWS_ACCOUNT_ID=<account id>
+nextflow run amd-ph-core/qqq -r 1.0.0 \
+  -profile docker,amd,amdp_<tier> \
   --input s3://.../samplesheet.csv --outdir s3://.../results
 ```
 
+See the [repository README](../../../README.md#where-settings-go) for what may
+go in a `-c` file.
+
 # Notes
 
-- The `amdp_*` overlays in `conf/amdp/` currently parse only with
-  `NXF_SYNTAX_PARSER=v1`: Nextflow 26.04's default parser rejects their
-  `${-> }` workDir lines and their `def` declarations. qqq requires Nextflow
-  26.04, which still offers the v1 parser.
 - `modules.config` must stay under `conf/pipeline/qqq/`: its dehoster closures
   read `params.hostile_large_input_bytes`, which only qqq defines.
 - No `publishDir` is set for any process: qqq's run report records where each

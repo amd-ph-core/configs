@@ -4,76 +4,45 @@ amd-ph-core/tbvarpipe
 
 - [Config Files](#config-files)
 - [Commands](#commands)
-  - [Pipeline Workflows](#pipeline-workflows)
-    - [Varpipe with Environment Overlay](#varpipe-with-environment-overlay)
-    - [Container Inspection](#container-inspection)
-- [Environment Overlay](#environment-overlay)
+- [Nextflow version](#nextflow-version)
 
 Pipeline-specific configs are auto-loaded via `custom_config_base`.
-Users pass `static_assets` with `--static_assets` (or `-params-file`)
-and provide an environment overlay config with `-c` for
-environment-specific settings (AWS Batch, etc.).
+Asset paths are derived from `static_assets`, which comes from an
+`amdp_<tier>` profile, `--static_assets` or `-params-file`, never from a `-c`
+file. See the [repository README](../../../README.md#where-settings-go).
 
 # Config Files
 
 | File | Description |
 |------|-------------|
 | `params.config` | Asset path resolution from `static_assets` |
-| `containers.config` | Per-process container image overrides (`cdc-amd/`) |
+| `containers.config` | Per-process container image overrides (`cdc-amd/` on quay.io, `oamd-bio-` on ECR) |
 | `modules.config` | Per-process CPU, memory, and time tuning |
 | `resource_labels.config` | AMDP workspace/workflow/run/user labels |
 
 # Commands
 
-## Pipeline Workflows
-
-### Varpipe with Environment Overlay
-
 ```bash
-nextflow run amd-ph-core/tbvarpipe -r 1.2.0 \
+# Public (quay.io images); assets given directly
+nextflow run amd-ph-core/tbvarpipe -r 1.2.2 \
   -profile docker,amd \
-  -c my-environment.config \
-  --static_assets s3://amdp-dev-static-assets/amdp-dev-ncezid-tb/static-assets/varpipe-static-assets-1.0.0 \
-  --input samplesheet.csv \
-  --outdir results
+  --static_assets s3://<bucket>/amd-ph-core-static-assets \
+  --input samplesheet.csv --outdir results
+
+# AMDP (ECR images, tier assets, AWS Batch); <tier> is dev, tst, uat, prd or spoke
+export AWS_ACCOUNT_ID=<account id>
+nextflow run amd-ph-core/tbvarpipe -r 1.2.2 \
+  -profile docker,amd,amdp_<tier> \
+  --input s3://.../samplesheet.csv --outdir s3://.../results
 ```
 
-### Container Inspection
+To list the resolved container images, run `nextflow inspect` with the same
+`-profile` and params, plus `-format json`.
 
-```bash
-nextflow inspect main.nf \
-  -profile docker,amd \
-  -c my-environment.config \
-  --static_assets s3://amdp-dev-static-assets/amdp-dev-ncezid-tb/static-assets/varpipe-static-assets-1.0.0 \
-  --input samplesheet.csv \
-  --outdir results \
-  -format json
-```
+# Nextflow version
 
-# Environment Overlay
-
-Create an environment overlay config for environment-specific
-settings. Example for AMD dev:
-
-```groovy
-aws {
-    batch {
-        cliPath         = '/home/ec2-user/miniconda/bin/aws'
-        maxSpotAttempts  = 3
-    }
-    region = 'us-east-1'
-}
-
-process {
-    executor      = 'awsbatch'
-    queue         = 'amdp-dev-batch-ec2-job-queue'
-}
-```
-
-Do not set `static_assets` in this file. A `-c` config is read after
-`params.config`, so the asset paths would stay unset; pass it with
-`--static_assets` or `-params-file` instead.
-
-*Notes:* Container images are hosted at `quay.io/us-cdcgov/cdc-amd/`.
-The pipeline sets `docker.registry = 'quay.io/us-cdcgov'` so container
-directives use the short form `cdc-amd/<tool>:<tag>`.
+tbvarpipe 1.2.2's own `nextflow.config` uses lazy strings (`${-> params.outdir}`)
+that Nextflow 26.04's default parser rejects. Until the next tbvarpipe release,
+run 1.2.2 with Nextflow 24.10.4 to 25.10.x, or on 26.04 with
+`NXF_SYNTAX_PARSER=v1`. This is the only amd-ph-core case that needs the v1
+parser.

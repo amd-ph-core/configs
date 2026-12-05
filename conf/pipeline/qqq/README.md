@@ -39,15 +39,9 @@ the `amdp_*` profiles pull `<account>.dkr.ecr.us-east-1.amazonaws.com/oamd-bio-<
 | `BBMAP_BBDUK` | `bbtools:40.05_645bed7_v0` |
 | `FASTP` | `fastp:1.4.0_2ca502d_v0` |
 | `QQQ_RUN_REPORT` | `python:3.12-qqq_4a4512c_v0` |
-| `FASTPLONG` | `fastplong:0.7.1_5ef0118_v0` (**not on quay.io yet**, see below) |
+| `FASTPLONG` | `fastplong:0.7.1_5ef0118_v0` |
 | `CAT_FASTQ` | `ubuntu:24.04_f7c4b6f_v14` |
 | `SAMTOOLS_COLLATEFASTQ` | `samtools:1.25_6126fae_v0` |
-
-**Known gap:** `quay.io/us-cdcgov/cdc-amd/fastplong:0.7.1_5ef0118_v0` does not
-exist yet. It is pinned anyway. Until it is pushed, any public run with long
-reads fails at the FASTPLONG image pull, and so does `-profile test` (its
-samplesheet has two nanopore samples). Short-read runs are unaffected. The
-image is in ECR.
 
 `HOSTESS_(SHORT|LONG)` has no pin: it has no public image, and the qqq 1.0.0
 release configuration dropped its pins too.

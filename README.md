@@ -55,8 +55,6 @@ Users provide an environment overlay config with `-c` to set `static_assets` and
 | [qqq](https://github.com/amd-ph-core/qqq) | `pipeline/qqq.config` | [README](conf/pipeline/qqq/README.md) |
 | [tbvarpipe](https://github.com/amd-ph-core/tbvarpipe) | `pipeline/tbvarpipe.config` | [README](conf/pipeline/tbvarpipe/README.md) |
 
-Known gap (2026-12-04): qqq pins `cdc-amd/fastplong:0.7.1_5ef0118_v0`, which is not on quay.io yet, so public qqq runs with long reads (and `-profile test`) fail at that image pull until it is pushed. See the [qqq runbook](conf/pipeline/qqq/README.md#containers).
-
 ## Public Domain Standard Notice
 
 This repository constitutes a work of the United States Government and is not

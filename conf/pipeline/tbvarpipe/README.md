@@ -26,7 +26,7 @@ file. See the [repository README](../../../README.md#where-settings-go).
 # Public (quay.io images); assets given directly
 nextflow run amd-ph-core/tbvarpipe -r 1.2.2 \
   -profile docker,amd \
-  --static_assets s3://<bucket>/amd-ph-core-static-assets \
+  --static_assets s3://cdc-amd-platform/amd-ph-core-static-assets \
   --input samplesheet.csv --outdir results
 
 # AMDP (ECR images, tier assets, AWS Batch); <tier> is dev, tst, uat, prd or spoke

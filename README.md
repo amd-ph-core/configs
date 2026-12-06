@@ -10,11 +10,14 @@ Use Nextflow 26.04 or later with its default config parser. Do not set
 ```bash
 nextflow run amd-ph-core/qqq -r 1.0.0 \
   -profile docker,amd \
-  --static_assets s3://<bucket>/amd-ph-core-static-assets \
+  --static_assets s3://cdc-amd-platform/amd-ph-core-static-assets \
   --input samplesheet.csv --outdir results
 ```
 
 The same params can go in a params file instead: `-params-file params.yaml`.
+
+`s3://cdc-amd-platform` is public. With no AWS credentials, add
+`aws.client.anonymous = true` in a `-c` file.
 
 `-profile amd` sets the container security options (read-only root
 filesystem, non-root user, scratch directories). The pipeline's own configs

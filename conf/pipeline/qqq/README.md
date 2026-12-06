@@ -62,7 +62,8 @@ bucket root).
 
 Status on 2026-12-05: all four paths are present under
 `s3://amdp-dev-static-assets/amd-ph-core-static-assets/` (dev; other tiers not
-checked).
+checked). The public bucket `s3://cdc-amd-platform/amd-ph-core-static-assets/`
+has none of them yet; they must be copied there before qqq goes live.
 
 Each param is left alone when it is already set (by the pipeline's test
 profiles, the command line or a params file), and is null when `static_assets`
@@ -81,7 +82,7 @@ Nextflow 26.04 or later, default parser (qqq 1.0.0 requires `>=26.04.0`).
 # Public (quay.io images); assets given directly
 nextflow run amd-ph-core/qqq -r 1.0.0 \
   -profile docker,amd \
-  --static_assets s3://<bucket>/amd-ph-core-static-assets \
+  --static_assets s3://cdc-amd-platform/amd-ph-core-static-assets \
   --input samplesheet.csv --outdir results
 
 # AMDP (ECR images, tier assets, AWS Batch); <tier> is dev, tst, uat, prd or spoke

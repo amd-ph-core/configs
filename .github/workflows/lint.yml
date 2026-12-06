@@ -1,0 +1,40 @@
+name: lint
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      NXF_VER: 26.04.6
+      AWS_ACCOUNT_ID: '123456789012'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: ${{ env.NXF_VER }}
+      - name: nextflow lint
+        run: nextflow lint $(git ls-files '*.config')
+      - name: nextflow config per pipeline and profile
+        run: |
+          set -euo pipefail
+          for p in pipeline/*.config; do
+            name=$(basename "$p" .config)
+            proj="$RUNNER_TEMP/$name"
+            mkdir -p "$proj"
+            printf '%s\n' \
+              "params.custom_config_base = '$GITHUB_WORKSPACE'" \
+              "includeConfig \"\${params.custom_config_base}/amd_ph_core_custom.config\"" \
+              "includeConfig \"\${params.custom_config_base}/pipeline/$name.config\"" \
+              > "$proj/nextflow.config"
+            for prof in amd amd,amdp_dev amd,amdp_tst amd,amdp_uat amd,amdp_prd amd,amdp_spoke; do
+              echo "== $name -profile $prof"
+              nextflow config -profile "$prof" "$proj" > /dev/null
+            done
+          done

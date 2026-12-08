@@ -24,7 +24,7 @@ the same `withName` selectors and the same resource figures.
 
 # Containers
 
-The 12 images qqq 1.0.0 pins, all from the 2026-11-25 prd-analysis CR bundle
+The 13 process pins qqq 1.0.0 sets (12 images), all from the 2026-11-25 prd-analysis CR bundle
 (promoted 2026-12-04). A public run pulls `quay.io/us-cdcgov/cdc-amd/<image>`;
 the `amdp_*` profiles pull `<account>.dkr.ecr.us-east-1.amazonaws.com/oamd-bio-<image>`.
 
@@ -41,10 +41,8 @@ the `amdp_*` profiles pull `<account>.dkr.ecr.us-east-1.amazonaws.com/oamd-bio-<
 | `QQQ_RUN_REPORT` | `python:3.12-qqq_4a4512c_v0` |
 | `FASTPLONG` | `fastplong:0.7.1_5ef0118_v0` |
 | `CAT_FASTQ` | `ubuntu:24.04_f7c4b6f_v14` |
+| `MD5SUM` | `ubuntu:24.04_f7c4b6f_v14` |
 | `SAMTOOLS_COLLATEFASTQ` | `samtools:1.25_6126fae_v0` |
-
-`HOSTESS_(SHORT|LONG)` has no pin: it has no public image, and the qqq 1.0.0
-release configuration dropped its pins too.
 
 # Static Assets
 

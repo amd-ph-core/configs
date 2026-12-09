@@ -36,7 +36,7 @@ the `amdp_*` profiles pull `<account>.dkr.ecr.us-east-1.amazonaws.com/oamd-bio-<
 | `HOSTILE_CLEAN(_SMALL\|_LARGE)?_(SHORT\|LONG)` | `hostile:2.0.2_1118a7c_v5` |
 | `MULTIQC` | `multiqc:1.35_b5a975b_v4` |
 | `RASUSA_READS` | `rasusa:5.1.0_3f70149_v1` |
-| `BBMAP_BBDUK` | `bbtools:40.05_645bed7_v0` |
+| `BBMAP_BBDUK(SPLIT)?` | `bbtools:40.05_645bed7_v0` |
 | `FASTP` | `fastp:1.4.0_2ca502d_v0` |
 | `QQQ_RUN_REPORT` | `python:3.12-qqq_4a4512c_v0` |
 | `FASTPLONG` | `fastplong:0.7.1_5ef0118_v0` |

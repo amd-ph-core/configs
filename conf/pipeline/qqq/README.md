@@ -21,7 +21,7 @@ nf-configs CI checks that the two stay in step; change a tag there first.
 |------|-------------|
 | `containers.config` | Per-process container image overrides (`${params.container_org}<tool>:<tag>`) |
 | `params.config` | `container_org` default: `cdc-amd/`, for pipelines whose registry is `quay.io/us-cdcgov` |
-| `nf-test.config` | qqq's nf-test settings with `custom_config_base` set here (see [nf-test](#nf-test)) |
+| `nf-test.config`, `nf-test.nextflow.config` | qqq's nf-test settings, loading the `qqq_quay` profile from here (see [nf-test](#nf-test)) |
 
 `pipeline/qqq.config` includes `params.config` and `containers.config`; it is
 what a qqq build wired to this repository (registry `quay.io/us-cdcgov`) loads.
@@ -68,21 +68,21 @@ the profile the processes keep each module's default image.
 
 ## nf-test
 
-nf-test cannot pass `--custom_config_base` on its own, so use this
-directory's `nf-test.config` in place of qqq's. From the qqq checkout:
+nf-test cannot pass `--custom_config_base` (a test's own `options` replace the
+global ones), so use this directory's `nf-test.config` in place of qqq's. From
+a qqq checkout, with a local clone of this repository:
 
 ```bash
-AMD_PH_CORE_CONFIGS=/path/to/amd-ph-core/configs \
-  nf-test test tests/default.nf.test \
+export AMD_PH_CORE_CONFIGS=/path/to/amd-ph-core/configs
+nf-test test tests/default.nf.test \
   -c "$AMD_PH_CORE_CONFIGS/conf/pipeline/qqq/nf-test.config" \
   --profile +docker,qqq_quay
 ```
 
-It keeps qqq's `tests/nextflow.config` and plugins and passes
-`--custom_config_base`; `qqq_quay` goes in `--profile` because each qqq test sets
-its own `profile "test"`, which replaces the config's default. No AWS
-credentials are needed. The run uses the images production runs, so the
-versions in the committed snapshots match.
+It keeps qqq's test settings and plugins. Its tests config,
+`nf-test.nextflow.config`, includes qqq's `tests/nextflow.config` and then this
+repository's `nfcore_custom.config`. No AWS credentials are needed. The run uses
+the images production runs, so the versions in the committed snapshots match.
 
 # Not here
 

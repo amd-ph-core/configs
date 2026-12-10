@@ -30,6 +30,7 @@ amd-ph-core/configs/
         │   ├── params.config         # container_org default
         │   ├── containers.config     # Per-process container overrides
         │   ├── nf-test.config        # nf-test with the qqq_quay profile
+        │   ├── nf-test.nextflow.config # Its tests config
         │   └── README.md             # Pipeline config runbook
         └── tbvarpipe/
             ├── params.config         # Asset path resolution from static_assets

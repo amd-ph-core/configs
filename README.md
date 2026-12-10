@@ -69,6 +69,7 @@ run uses the wrong paths or images (or none).
 ```
 amd-ph-core/configs/
 ├── amd_ph_core_custom.config              # Profiles: amd, amdp_<tier> (auto-loaded by pipelines)
+├── nfcore_custom.config                   # Profiles for nf-core template pipelines (qqq_quay)
 ├── pipeline/
 │   ├── qqq.config                         # Auto-loaded master (includes sub-configs, sets workDir)
 │   └── tbvarpipe.config                   # Auto-loaded master (includes sub-configs, sets workDir)
@@ -81,6 +82,8 @@ amd-ph-core/configs/
         │   ├── containers.config     # Per-process container overrides
         │   ├── modules.config        # Per-process resource tuning
         │   ├── resource_labels.config # AMDP cost tracking labels
+        │   ├── nf-test.config        # nf-test with the qqq_quay profile
+        │   ├── nf-test.nextflow.config # Its tests config
         │   └── README.md             # Pipeline config runbook (images, assets, known gaps)
         └── tbvarpipe/
             ├── params.config         # Asset path resolution from static_assets
@@ -130,6 +133,13 @@ Rules for changes to this repository:
 |----------|--------|---------|
 | [qqq](https://github.com/amd-ph-core/qqq) | `pipeline/qqq.config` | [README](conf/pipeline/qqq/README.md) |
 | [tbvarpipe](https://github.com/amd-ph-core/tbvarpipe) | `pipeline/tbvarpipe.config` | [README](conf/pipeline/tbvarpipe/README.md) |
+
+qqq's container pins mirror its release configuration in `cdcent/oamd-bio-nf-configs`
+(same selectors and tags, published at `quay.io/us-cdcgov/cdc-amd/`); the nf-configs CI
+checks that they stay in step. A qqq checkout on the nf-core template's `quay.io`
+registry runs on the same images with
+`-profile test,docker,qqq_quay --custom_config_base https://raw.githubusercontent.com/amd-ph-core/configs/main`;
+see the [qqq runbook](conf/pipeline/qqq/README.md) for nf-test.
 
 tbvarpipe 1.2.2's own `nextflow.config` does not parse with Nextflow 26.04's
 default parser. Until its next release, run it with Nextflow older than 26.04

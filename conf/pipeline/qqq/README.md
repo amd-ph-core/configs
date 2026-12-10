@@ -6,12 +6,15 @@ amd-ph-core/qqq
 - [Containers](#containers)
 - [Static Assets](#static-assets)
 - [Commands](#commands)
+  - [A qqq checkout on the nf-core template registry](#a-qqq-checkout-on-the-nf-core-template-registry)
+  - [nf-test](#nf-test)
 - [Notes](#notes)
 
 Pipeline-specific configs are auto-loaded via `custom_config_base`. They are a
 port of the qqq 1.0.0 release configuration in oamd-bio-nf-configs
 (`release/qqq-1.0.0`, `conf/pipeline/oamd-bio-qqq/1.0.0/`): the same image tags,
-the same `withName` selectors and the same resource figures.
+the same `withName` selectors and the same resource figures. The nf-configs CI
+checks that the container pins stay in step; change a tag there first.
 
 # Config Files
 
@@ -21,10 +24,14 @@ the same `withName` selectors and the same resource figures.
 | `containers.config` | Per-process container pins (`cdc-amd/` on quay.io, `oamd-bio-` on ECR) |
 | `modules.config` | Dehoster CPU, memory and time sized on each task's input; MultiQC title |
 | `resource_labels.config` | AMDP workspace/workflow/run/user labels |
+| `nf-test.config`, `nf-test.nextflow.config` | qqq's nf-test settings, loading the `qqq_quay` profile from here (see [nf-test](#nf-test)) |
+
+The `qqq_quay` profile in `nfcore_custom.config` sets `container_org` to
+`us-cdcgov/cdc-amd/` and includes `pipeline/qqq.config`.
 
 # Containers
 
-The 13 process pins qqq 1.0.0 sets (12 images), all from the 2026-11-25 prd-analysis CR bundle
+The 14 process pins qqq 1.0.0 sets (12 images), all from the 2026-11-25 prd-analysis CR bundle
 (promoted 2026-12-04). A public run pulls `quay.io/us-cdcgov/cdc-amd/<image>`;
 the `amdp_*` profiles pull `<account>.dkr.ecr.us-east-1.amazonaws.com/oamd-bio-<image>`.
 
@@ -42,6 +49,7 @@ the `amdp_*` profiles pull `<account>.dkr.ecr.us-east-1.amazonaws.com/oamd-bio-<
 | `FASTPLONG` | `fastplong:0.7.1_5ef0118_v0` |
 | `CAT_FASTQ` | `ubuntu:24.04_f7c4b6f_v14` |
 | `MD5SUM` | `ubuntu:24.04_f7c4b6f_v14` |
+| `FASTQ_PRESENCE` | `python:3.12-qqq_4a4512c_v0` |
 | `SAMTOOLS_COLLATEFASTQ` | `samtools:1.25_6126fae_v0` |
 
 # Static Assets
@@ -92,6 +100,39 @@ nextflow run amd-ph-core/qqq -r 1.0.0 \
 
 See the [repository README](../../../README.md#where-settings-go) for what may
 go in a `-c` file.
+
+## A qqq checkout on the nf-core template registry
+
+A qqq checkout whose `custom_config_base` still points at nf-core/configs
+(registry `quay.io`) loads only `nfcore_custom.config` from the base. Point the
+base here and add the `qqq_quay` profile:
+
+```bash
+nextflow run . -profile test,docker,qqq_quay \
+  --custom_config_base https://raw.githubusercontent.com/amd-ph-core/configs/main \
+  --outdir results
+```
+
+`--custom_config_base` also takes a local clone of this repository. Without
+the profile the processes keep each module's default image.
+
+## nf-test
+
+nf-test cannot pass `--custom_config_base` (a test's own `options` replace the
+global ones), so use this directory's `nf-test.config` in place of qqq's. From
+a qqq checkout, with a local clone of this repository:
+
+```bash
+export AMD_PH_CORE_CONFIGS=/path/to/amd-ph-core/configs
+nf-test test tests/default.nf.test \
+  -c "$AMD_PH_CORE_CONFIGS/conf/pipeline/qqq/nf-test.config" \
+  --profile +docker,qqq_quay
+```
+
+It keeps qqq's test settings and plugins. Its tests config,
+`nf-test.nextflow.config`, includes qqq's `tests/nextflow.config` and then this
+repository's `nfcore_custom.config`. No AWS credentials are needed. The run uses
+the images production runs, so the versions in the committed snapshots match.
 
 # Notes
 
